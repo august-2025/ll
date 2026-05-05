@@ -1,0 +1,120 @@
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>绿色支出×环境指标 仪表盘（图片动态滑条版）</title>
+  <style>
+    body { font-family: 'Times New Roman','SimSun',serif; margin: 18px; }
+    .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .box { margin-top: 10px; }
+    select, button, input { padding: 6px 8px; font-size: 14px; }
+    .note { color: #444; font-size: 12px; margin-top: 8px; }
+    .title { font-weight: 700; font-size: 18px; }
+    #yearLabel { font-weight: 700; }
+    img { max-width: 100%; height: auto; border: 1px solid #ddd; }
+    input[type=range] { width: 420px; padding: 0; }
+  </style>
+</head>
+<body>
+  <div class="title">绿色公共支出×环境指标：动态滑条（图片帧动画，稳定显示）</div>
+  <div class="row box">
+    <div>指标：</div>
+    <select id="indicator"></select>
+    <div>年份：</div>
+    <span id="yearLabel"></span>
+    <input id="yearRange" type="range" min="0" max="0" step="1" value="0" />
+    <button id="playBtn">播放</button>
+    <div>速度：</div>
+    <input id="speedRange" type="range" min="200" max="1400" step="100" value="600" />
+    <span id="speedLabel">600ms</span>
+  </div>
+  <div class="box">
+    <div id="caption"></div>
+    <img id="mapImg" src="" alt="map"/>
+    <div class="note" id="meta"></div>
+  </div>
+
+  <script>
+    const mapping = {"gscale": {"label": "节能环保支出规模", "unit": "亿元", "years": {"2007": "dashboard_assets/dash_gscale_2007.png", "2008": "dashboard_assets/dash_gscale_2008.png", "2009": "dashboard_assets/dash_gscale_2009.png", "2010": "dashboard_assets/dash_gscale_2010.png", "2011": "dashboard_assets/dash_gscale_2011.png", "2012": "dashboard_assets/dash_gscale_2012.png", "2013": "dashboard_assets/dash_gscale_2013.png", "2014": "dashboard_assets/dash_gscale_2014.png", "2015": "dashboard_assets/dash_gscale_2015.png", "2016": "dashboard_assets/dash_gscale_2016.png", "2017": "dashboard_assets/dash_gscale_2017.png", "2018": "dashboard_assets/dash_gscale_2018.png", "2019": "dashboard_assets/dash_gscale_2019.png", "2020": "dashboard_assets/dash_gscale_2020.png", "2021": "dashboard_assets/dash_gscale_2021.png", "2022": "dashboard_assets/dash_gscale_2022.png", "2023": "dashboard_assets/dash_gscale_2023.png"}}, "gpc": {"label": "人均节能环保支出", "unit": "元/人", "years": {"2007": "dashboard_assets/dash_gpc_2007.png", "2008": "dashboard_assets/dash_gpc_2008.png", "2009": "dashboard_assets/dash_gpc_2009.png", "2010": "dashboard_assets/dash_gpc_2010.png", "2011": "dashboard_assets/dash_gpc_2011.png", "2012": "dashboard_assets/dash_gpc_2012.png", "2013": "dashboard_assets/dash_gpc_2013.png", "2014": "dashboard_assets/dash_gpc_2014.png", "2015": "dashboard_assets/dash_gpc_2015.png", "2016": "dashboard_assets/dash_gpc_2016.png", "2017": "dashboard_assets/dash_gpc_2017.png", "2018": "dashboard_assets/dash_gpc_2018.png", "2019": "dashboard_assets/dash_gpc_2019.png", "2020": "dashboard_assets/dash_gpc_2020.png", "2021": "dashboard_assets/dash_gpc_2021.png", "2022": "dashboard_assets/dash_gpc_2022.png", "2023": "dashboard_assets/dash_gpc_2023.png"}}, "ggdp": {"label": "节能环保支出占GDP比重", "unit": "%", "years": {"2007": "dashboard_assets/dash_ggdp_2007.png", "2008": "dashboard_assets/dash_ggdp_2008.png", "2009": "dashboard_assets/dash_ggdp_2009.png", "2010": "dashboard_assets/dash_ggdp_2010.png", "2011": "dashboard_assets/dash_ggdp_2011.png", "2012": "dashboard_assets/dash_ggdp_2012.png", "2013": "dashboard_assets/dash_ggdp_2013.png", "2014": "dashboard_assets/dash_ggdp_2014.png", "2015": "dashboard_assets/dash_ggdp_2015.png", "2016": "dashboard_assets/dash_ggdp_2016.png", "2017": "dashboard_assets/dash_ggdp_2017.png", "2018": "dashboard_assets/dash_ggdp_2018.png", "2019": "dashboard_assets/dash_ggdp_2019.png", "2020": "dashboard_assets/dash_ggdp_2020.png", "2021": "dashboard_assets/dash_ggdp_2021.png", "2022": "dashboard_assets/dash_ggdp_2022.png", "2023": "dashboard_assets/dash_ggdp_2023.png"}}, "gfs": {"label": "节能环保支出占一般公共预算支出比重", "unit": "%", "years": {"2007": "dashboard_assets/dash_gfs_2007.png", "2008": "dashboard_assets/dash_gfs_2008.png", "2009": "dashboard_assets/dash_gfs_2009.png", "2010": "dashboard_assets/dash_gfs_2010.png", "2011": "dashboard_assets/dash_gfs_2011.png", "2012": "dashboard_assets/dash_gfs_2012.png", "2013": "dashboard_assets/dash_gfs_2013.png", "2014": "dashboard_assets/dash_gfs_2014.png", "2015": "dashboard_assets/dash_gfs_2015.png", "2016": "dashboard_assets/dash_gfs_2016.png", "2017": "dashboard_assets/dash_gfs_2017.png", "2018": "dashboard_assets/dash_gfs_2018.png", "2019": "dashboard_assets/dash_gfs_2019.png", "2020": "dashboard_assets/dash_gfs_2020.png", "2021": "dashboard_assets/dash_gfs_2021.png", "2022": "dashboard_assets/dash_gfs_2022.png", "2023": "dashboard_assets/dash_gfs_2023.png"}}, "pm25": {"label": "PM2.5 年均浓度", "unit": "μg/m³", "years": {"2007": "dashboard_assets/dash_pm25_2007.png", "2008": "dashboard_assets/dash_pm25_2008.png", "2009": "dashboard_assets/dash_pm25_2009.png", "2010": "dashboard_assets/dash_pm25_2010.png", "2011": "dashboard_assets/dash_pm25_2011.png", "2012": "dashboard_assets/dash_pm25_2012.png", "2013": "dashboard_assets/dash_pm25_2013.png", "2014": "dashboard_assets/dash_pm25_2014.png", "2015": "dashboard_assets/dash_pm25_2015.png", "2016": "dashboard_assets/dash_pm25_2016.png", "2017": "dashboard_assets/dash_pm25_2017.png", "2018": "dashboard_assets/dash_pm25_2018.png", "2019": "dashboard_assets/dash_pm25_2019.png", "2020": "dashboard_assets/dash_pm25_2020.png", "2021": "dashboard_assets/dash_pm25_2021.png", "2022": "dashboard_assets/dash_pm25_2022.png", "2023": "dashboard_assets/dash_pm25_2023.png"}}, "co2i": {"label": "CO₂ 排放强度", "unit": "吨/亿元GDP", "years": {"2007": "dashboard_assets/dash_co2i_2007.png", "2008": "dashboard_assets/dash_co2i_2008.png", "2009": "dashboard_assets/dash_co2i_2009.png", "2010": "dashboard_assets/dash_co2i_2010.png", "2011": "dashboard_assets/dash_co2i_2011.png", "2012": "dashboard_assets/dash_co2i_2012.png", "2013": "dashboard_assets/dash_co2i_2013.png", "2014": "dashboard_assets/dash_co2i_2014.png", "2015": "dashboard_assets/dash_co2i_2015.png", "2016": "dashboard_assets/dash_co2i_2016.png", "2017": "dashboard_assets/dash_co2i_2017.png", "2018": "dashboard_assets/dash_co2i_2018.png", "2019": "dashboard_assets/dash_co2i_2019.png", "2020": "dashboard_assets/dash_co2i_2020.png", "2021": "dashboard_assets/dash_co2i_2021.png", "2022": "dashboard_assets/dash_co2i_2022.png", "2023": "dashboard_assets/dash_co2i_2023.png"}}, "so2i": {"label": "SO₂ 排放强度", "unit": "吨/亿元GDP", "years": {"2007": "dashboard_assets/dash_so2i_2007.png", "2008": "dashboard_assets/dash_so2i_2008.png", "2009": "dashboard_assets/dash_so2i_2009.png", "2010": "dashboard_assets/dash_so2i_2010.png", "2011": "dashboard_assets/dash_so2i_2011.png", "2012": "dashboard_assets/dash_so2i_2012.png", "2013": "dashboard_assets/dash_so2i_2013.png", "2014": "dashboard_assets/dash_so2i_2014.png", "2015": "dashboard_assets/dash_so2i_2015.png", "2016": "dashboard_assets/dash_so2i_2016.png", "2017": "dashboard_assets/dash_so2i_2017.png", "2018": "dashboard_assets/dash_so2i_2018.png", "2019": "dashboard_assets/dash_so2i_2019.png", "2020": "dashboard_assets/dash_so2i_2020.png", "2021": "dashboard_assets/dash_so2i_2021.png", "2022": "dashboard_assets/dash_so2i_2022.png", "2023": "dashboard_assets/dash_so2i_2023.png"}}};
+    const years = ["2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023"];
+    const indSel = document.getElementById('indicator');
+    const yearRange = document.getElementById('yearRange');
+    const yearLabel = document.getElementById('yearLabel');
+    const playBtn = document.getElementById('playBtn');
+    const speedRange = document.getElementById('speedRange');
+    const speedLabel = document.getElementById('speedLabel');
+    const img = document.getElementById('mapImg');
+    const cap = document.getElementById('caption');
+    const meta = document.getElementById('meta');
+
+    let timer = null;
+
+    function init() {
+      const keys = Object.keys(mapping);
+      keys.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = mapping[k].label;
+        indSel.appendChild(opt);
+      });
+      indSel.value = keys[0];
+      yearRange.min = 0;
+      yearRange.max = Math.max(0, years.length - 1);
+      yearRange.value = years.length - 1;
+      speedLabel.textContent = speedRange.value + 'ms';
+      update();
+    }
+
+    function currentYear() {
+      const idx = parseInt(yearRange.value || '0', 10);
+      return years[Math.min(years.length - 1, Math.max(0, idx))];
+    }
+
+    function update() {
+      const k = indSel.value;
+      const y = currentYear();
+      const rec = mapping[k];
+      const src = (rec.years && rec.years[y]) ? rec.years[y] : '';
+      yearLabel.textContent = y;
+      cap.textContent = rec.label + '（' + y + '）';
+      meta.textContent = '数据来源：数据2(1).xlsx；单位：' + rec.unit + '；底图：阿里云 DataV 省级行政区划；灰色为样本缺失省份。';
+      if (src) {
+        img.src = src;
+      } else {
+        img.removeAttribute('src');
+      }
+    }
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      playBtn.textContent = '播放';
+    }
+
+    function play() {
+      stop();
+      const interval = parseInt(speedRange.value || '600', 10);
+      playBtn.textContent = '暂停';
+      timer = setInterval(() => {
+        let idx = parseInt(yearRange.value || '0', 10);
+        idx = (idx + 1) % years.length;
+        yearRange.value = idx;
+        update();
+      }, interval);
+    }
+
+    indSel.addEventListener('change', () => { update(); });
+    yearRange.addEventListener('input', () => { update(); });
+    playBtn.addEventListener('click', () => {
+      if (timer) stop(); else play();
+    });
+    speedRange.addEventListener('input', () => {
+      speedLabel.textContent = speedRange.value + 'ms';
+      if (timer) play();
+    });
+
+    init();
+  </script>
+</body>
+</html>
